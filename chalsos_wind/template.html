@@ -1,0 +1,510 @@
+<title>Viento de ladera en Chalsos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: columna de lectura de ~68ch con figuras a 920px; cada sección = pregunta → figura → lectura */
+:root {
+  --bg: #f6f5f1; --surface: #fcfcfb; --fg: #1d1c19; --fg2: #55534d; --muted: #8a877f;
+  --grid: #e3e1d9; --axis: #c3c1b7; --rule: #dcd9cf;
+  --co: #2a78d6; --ch: #eb6834;
+  --terrain-lo: #e9e4d6; --terrain-hi: #8f7f63; --contour: rgba(60,50,30,.26); --stream: #3b6f8f;
+  --s0: #f3f6fa; --s1: #cde2fb; --s2: #9ec5f4; --s3: #6da7ec; --s4: #3987e5; --s5: #256abf; --s6: #184f95; --s7: #0d366b;
+  --note-bg: #eeece5;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg2: #c3c2b7; --muted: #8f8c84;
+  --grid: #2c2c2a; --axis: #45443f; --rule: #33322e; --co: #3987e5; --ch: #e2672f;
+  --terrain-lo: #2a2823; --terrain-hi: #8a7c62; --contour: rgba(240,230,210,.2); --stream: #7fb2d3;
+  --s0: #1f2329; --s1: #183257; --s2: #184f95; --s3: #1c5cab; --s4: #2a78d6; --s5: #5598e7; --s6: #86b6ef; --s7: #cde2fb;
+  --note-bg: #1f1e1b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg2: #c3c2b7; --muted: #8f8c84;
+  --grid: #2c2c2a; --axis: #45443f; --rule: #33322e; --co: #3987e5; --ch: #e2672f;
+  --terrain-lo: #2a2823; --terrain-hi: #8a7c62; --contour: rgba(240,230,210,.2); --stream: #7fb2d3;
+  --s0: #1f2329; --s1: #183257; --s2: #184f95; --s3: #1c5cab; --s4: #2a78d6; --s5: #5598e7; --s6: #86b6ef; --s7: #cde2fb;
+  --note-bg: #1f1e1b; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; }
+main { max-width: 920px; margin: 0 auto; display: grid; gap: 56px; }
+.prose { max-width: 68ch; }
+h1, h2 { font-family: var(--display); font-weight: 650; text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -.01em; }
+h2 { font-size: 1.6rem; margin-bottom: 10px; }
+h3 { font: 600 .78rem/1.3 var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--fg2); margin: 0; }
+p { margin: 0 0 12px; }
+section { display: grid; gap: 18px; }
+.eyebrow { font: 500 .78rem var(--mono); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+.lead { font-size: 1.15rem; color: var(--fg2); }
+.k { font-family: var(--mono); font-size: .92em; font-variant-numeric: tabular-nums; }
+.ch { border-bottom: 3px solid var(--ch); }
+.co { border-bottom: 3px solid var(--co); }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.verdict > div { background: var(--surface); padding: 16px 18px; min-width: 0; }
+.verdict b { display: block; font: 600 1.05rem var(--body); margin-bottom: 4px; }
+.verdict span { color: var(--fg2); font-size: .94rem; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); padding: 18px; display: grid; gap: 10px; min-width: 0; }
+figcaption { font-size: .9rem; color: var(--fg2); max-width: 78ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .86rem; color: var(--fg2); align-items: center; }
+.legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important; height: 2px; }
+.legend i.sw { width: 14px; height: 14px; border-radius: 2px; margin-right: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.two > * { min-width: 0; }
+.chart { width: 100%; overflow-x: auto; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 300px; }
+svg text { font-family: var(--body); fill: var(--muted); font-size: 11px; }
+svg .lbl { fill: var(--fg2); font-size: 12px; }
+svg .strong { fill: var(--fg); font-weight: 600; }
+canvas { width: 100%; height: auto; display: block; }
+.note { background: var(--note-bg); padding: 14px 18px; font-size: .94rem; color: var(--fg2); }
+.note b { color: var(--fg); }
+table { border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--rule); }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--fg2); }
+.tablewrap { overflow-x: auto; }
+#tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px/1.45 var(--body); padding: 6px 9px; border-radius: 3px; max-width: 260px; z-index: 5; }
+.hit { fill: transparent; }
+ol.steps { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+.tag { display: inline-block; font: 600 .7rem var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 1px 6px; border: 1px solid var(--axis); color: var(--fg2); border-radius: 2px; vertical-align: 1px; }
+footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+</style>
+
+<main>
+<header class="prose" style="display:grid;gap:14px">
+  <div class="eyebrow">Red AAQ · Quellaveco · viento horario 2024-03-06 → 2026-09-13</div>
+  <h1>Viento de ladera en Chalsos</h1>
+  <p class="lead">Chalsos registra el viento al revés que sus vecinas: del O de noche y del ESE de día. Parecía un sensor mal orientado o una lectura en espejo. Aquí se compara con Cortadera, a 4 km y con la veleta bien, usando direcciones vectoriales, y se mira qué parte del relieve explica cada régimen.</p>
+</header>
+
+<section>
+  <div class="verdict">
+    <div><b>El sensor mide bien</b><span>Con viento fuerte (Cortadera ≥ 6 m/s) Chalsos marca lo mismo que Cortadera. Por la tarde las dos giran en el mismo sentido. Un espejo invertiría las dos cosas.</span></div>
+    <div><b>El régimen es térmico</b><span>El viento diurno del ESE de Chalsos aumenta con la radiación y se debilita cuando el westerly regional sopla más fuerte.</span></div>
+    <div><b>Responde a otra cuenca</b><span>Chalsos está en la divisoria de la cabecera de una quebrada que baja al ESE y luego al S. Cortadera está en un alto y sigue la pendiente regional.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="prose">
+    <h2>Cómo se mide la dirección</h2>
+    <p>Los dos loggers guardan <span class="k">WindDir_Avg</span>, un <b>promedio aritmético de ángulos</b> calculado con <span class="k">Average()</span>. Si en una hora el viento oscila alrededor del N (350° y 10°), el promedio sale 180°: un viento del sur que no existió. El dato correcto es la media de vectores unitarios. Cortadera la guarda en su logger (<span class="k">WindVector</span> → <span class="k">WindDir_D1_WVT</span>). Chalsos no la guarda, así que su dirección horaria se reconstruye desde los registros de 5 min con el método de <span class="k">wind_vector/north_mixture.py</span>. El método detecta los registros contaminados por mezclas del norte y los sustituye por la dirección más probable antes de hacer la media vectorial.</p>
+  </div>
+  <figure>
+    <h3>% de horas en que el promedio aritmético se aleja más de 45° del vectorial</h3>
+    <div class="chart" id="aritErr"></div>
+    <div class="legend"><span><i style="background:var(--co)"></i>Cortadera (frente al vectorial del logger)</span><span><i style="background:var(--ch)"></i>Chalsos (frente a la reconstrucción desde 5 min)</span></div>
+    <figcaption>Horas con viento ≥ 0.5 m/s. El error se concentra en los cambios de régimen, cuando el viento rota y cruza el N: en Chalsos el 22–36 % de las horas entre las 7 y las 9 h, y en Cortadera el 16–28 % entre las 18 y las 22 h. Al mediodía, con el viento estable y lejos del N, casi no hay error. Desde aquí, todas las direcciones de la página son vectoriales.</figcaption>
+  </figure>
+  <div class="note"><b>Fiabilidad de la reconstrucción.</b> En la prueba que deja fuera a la estación evaluada (INFORME de <span class="k">wind_vector</span>), el error horario medio frente al vector del logger es de 4.7° en todas las horas y de 9.8° con viento del norte. En Chalsos el método corrigió el 3.9 % de los registros de 5 min, y la dirección cambió más de 30° en el 7.1 % de las horas. Las horas de cambio de régimen siguen siendo las menos seguras.</div>
+</section>
+
+<section>
+  <div class="prose">
+    <h2>Las dos estaciones sobre el relieve</h2>
+    <p>La pendiente regional del recuadro sube hacia el <span class="k" id="regdir"></span> a unos <span class="k" id="regslope"></span>. <span class="co">Cortadera</span> está en un alto local, con una torre de 10 m. <span class="ch">Chalsos</span> está 50 m más abajo, sobre la divisoria entre dos cuencas. Lo que llueve en ella escurre hacia el ESE, a una quebrada que gira al S. A unos 300 m al O o al NO, el agua se va a otra cuenca que drena hacia el NO.</p>
+  </div>
+  <figure>
+    <canvas id="map" aria-label="Mapa de relieve con red de drenaje y rosas de viento de día y de noche de Chalsos y Cortadera"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--co);opacity:.55;margin-right:6px"></i>Cortadera</span>
+      <span><i class="sw" style="background:var(--ch);opacity:.55;margin-right:6px"></i>Chalsos</span>
+      <span>rosa rellena: día (11–16 h) · rosa de contorno: noche (0–6 h)</span>
+      <span style="color:var(--stream)"><i style="background:currentColor"></i>cauces (D8, cuenca ≥ 0.6 km²)</span>
+      <span>curvas cada 50 m</span>
+    </div>
+    <figcaption>Relieve SRTM 30 m (año 2000) remuestreado a 120 m, con sombreado desde el NO. Las rosas muestran la frecuencia de cada sector de 22.5°, apuntando hacia donde viene el viento. Los cauces se calcularon sobre la misma rejilla siguiendo la máxima pendiente, por lo que muestran por dónde drena el terreno, no cursos de agua reales. La flecha gris indica hacia dónde sube el plano ajustado a todo el recuadro.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="prose">
+    <h2>Cuándo sopla cada viento</h2>
+    <p>Para ver el viento dominante hay que mirar con qué frecuencia sopla cada dirección. Una media puede caer donde el viento casi nunca sopla. Cada columna es una hora del día y cada fila un sector de 22.5°. Las celdas oscuras son los sectores más frecuentes a esa hora, y la celda con borde es el sector modal.</p>
+  </div>
+  <div class="two">
+    <figure><h3><span class="co">Cortadera</span> · frecuencia por hora y sector</h3><div class="chart" id="heatCo"></div></figure>
+    <figure><h3><span class="ch">Chalsos</span> · frecuencia por hora y sector</h3><div class="chart" id="heatCh"></div></figure>
+  </div>
+  <div class="legend" id="heatLegend"></div>
+  <div class="note">
+    <p><b>Regímenes.</b> <span class="co">Cortadera</span>: de noche del E (sector modal E, 49 % de las horas; resultante 89°, constancia 0.82) y de día del OSO (59 %; 258°, 0.97). <span class="ch">Chalsos</span>: de noche del O–ONO (32 %; 268°, 0.75) y de día del ESE (40 %; 113°, 0.55). El régimen diurno de Chalsos es más disperso.</p>
+    <p style="margin:0"><b>Transiciones.</b> Por la tarde Cortadera pasa del O al E <em>por el norte</em> (resultantes de 18 a 21 h: 276°, 302°, 19°, 63°). Por la mañana no tiene una dirección definida: a las 8 h la constancia es 0.04. Chalsos pasa del O al E por el norte por la mañana (7 a 9 h: 296°, 46°, 94°), y del ESE al O por el sur por la tarde (18 a 21 h: 121°, 148°, 236°, 259°). Por la tarde las dos estaciones giran en sentido horario.</p>
+  </div>
+  <figure>
+    <h3>Velocidad media por hora (m/s)</h3>
+    <div class="chart" id="speed"></div>
+    <figcaption>Las dos estaciones tienen el máximo entre las 11 y las 14 h, como corresponde a vientos forzados por el calentamiento solar. Chalsos es más lenta de día y mucho más de noche (1.2 frente a 2.4 m/s). Su anemómetro de ClimaVUE está a menor altura que la torre de 10 m de Cortadera; la altura exacta en Chalsos no está verificada.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="prose">
+    <h2>El terreno a lo largo de cada viento</h2>
+    <p>Cada panel corta el terreno siguiendo la dirección resultante de un régimen. A la izquierda está el lado del que llega el viento y a la derecha el lado hacia el que va. La línea es la mediana de siete cortes (eje ± 15°, cada 5°) y la banda va del mínimo al máximo, para que una sola línea no decida la lectura. La altura es relativa a la estación.</p>
+  </div>
+  <div class="two">
+    <figure><h3><span class="ch">Chalsos</span> · día, viene de <span id="pChD"></span></h3><div class="chart" id="profChD"></div></figure>
+    <figure><h3><span class="ch">Chalsos</span> · noche, viene de <span id="pChN"></span></h3><div class="chart" id="profChN"></div></figure>
+    <figure><h3><span class="co">Cortadera</span> · día, viene de <span id="pCoD"></span></h3><div class="chart" id="profCoD"></div></figure>
+    <figure><h3><span class="co">Cortadera</span> · noche, viene de <span id="pCoN"></span></h3><div class="chart" id="profCoN"></div></figure>
+  </div>
+  <div class="note">
+    <p><b>Chalsos de día.</b> El viento llega subiendo desde la quebrada (−56 m a 240 m y −146 m a 1 km, con la banda entera por debajo) y, pasada la estación, el terreno baja un poco (−48 m a 1 km). No va hacia terreno más alto: sube por la quebrada hasta la divisoria y la cruza.</p>
+    <p><b>Chalsos de noche.</b> El aire llega desde terreno más alto a 1–1.5 km al O (+35 y +124 m en la mediana), pasa por un tramo casi llano junto a la estación y baja hacia el E, a la cabecera de la quebrada (−61 m a 1 km; banda de −128 a −6 m). La pendiente de los primeros 300 m cae hacia el NNE, a unos 60° de esa dirección. El drenaje sigue el relieve de escala kilométrica, no el del lomo donde está el sensor.</p>
+    <p style="margin:0"><b>Cortadera.</b> Hasta 1 km el terreno es más bajo en las dos direcciones: está en un alto. Lo que la orienta es la escala de 2–3 km. De noche el viento llega desde terreno +196 m más alto a 2.5 km. De día va hacia terreno +255 m más alto a 2.5 km. Coincide con la pendiente regional.</p>
+  </div>
+  <figure>
+    <h3>Comentario · el embalse al que llegan los dos valles</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Embalse</th><th>Desnivel hasta él (SRTM 2000)</th><th>Día: viene de</th><th>Noche: viene de</th></tr></thead>
+      <tbody>
+        <tr><td>Cortadera</td><td>brazo NE a 0.9 km, rumbo 231°</td><td>−190 m</td><td>258°: sale del lado del embalse</td><td>89°: va hacia el embalse</td></tr>
+        <tr><td>Chalsos</td><td>brazo SE a 2.6 km, rumbo 307°</td><td>−176 m</td><td>113°: va hacia el embalse</td><td>268°: viene del lado del embalse</td></tr>
+      </tbody>
+    </table></div>
+    <figcaption>Embalse de unos 1 km², situado con una captura de Google Earth (la imagen más antigua es de agosto de 2022, ya con agua). No hay datos de antes del embalse: Chalsos empieza en 2024-03 y Cortadera cambia de régimen en septiembre de 2022 por otra causa. De 2023 a 2026, mientras el embalse crece, el régimen de Cortadera se mantiene: día 256–264°, noche 87–92°, velocidad diurna 1.59–1.64 veces la de Papujune. En Chalsos, el viento nocturno del SE (hacia el agua) aparece en el 3.8 % de las noches.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="prose">
+    <h2>Por qué parecía un espejo, y por qué no lo es</h2>
+    <p>Los regímenes estables de las dos estaciones son opuestos en el eje E–O: Cortadera tiene E de noche y OSO de día, y Chalsos O de noche y ESE de día. Reflejar respecto del eje N–S (dirección real = 10° − lectura) convierte uno en el otro. Por eso, con viento flojo, el espejo «acierta» en el 53–76 % de las horas. Un espejo, sin embargo, es del instrumento y tendría que mantenerse con cualquier tiempo. Un viento térmico local, en cambio, desaparece cuando el flujo de gran escala es fuerte y la turbulencia mezcla la capa cercana al suelo.</p>
+  </div>
+  <figure>
+    <h3>Prueba 1 · Coincidencia según la velocidad de Cortadera</h3>
+    <div class="chart" id="bySpeed"></div>
+    <div class="legend"><span style="color:var(--fg2)"><i class="sw" style="background:var(--fg2);margin-right:6px"></i>Chalsos a menos de 45° de Cortadera</span><span style="color:var(--fg2)"><i class="sw" style="background:repeating-linear-gradient(45deg,var(--fg2) 0 2px,transparent 2px 5px);border:1px solid var(--fg2);margin-right:6px"></i>a menos de 45° del espejo (10° − dirección de Cortadera)</span></div>
+    <figcaption>Horas con las dos estaciones ≥ 0.5 m/s. Hasta 6 m/s domina el espejo (53–76 %) y la coincidencia directa es rara (6–11 %). Con 6–8 m/s la relación se invierte (50 % frente a 26 %), y con ≥ 8 m/s coinciden en 9 de cada 10 horas (n = 10). Las 282 horas fuertes son sobre todo de 11 a 15 h (82 %), con Cortadera del O (82 % entre 230° y 300°). El 60 % cae entre agosto y noviembre.</figcaption>
+  </figure>
+  <figure>
+    <h3>Dirección de Chalsos frente a la de Cortadera</h3>
+    <div class="chart" id="scatter"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--ch);margin-right:6px"></i>Cortadera ≥ 6 m/s</span><span><i class="sw" style="background:var(--muted);opacity:.6;margin-right:6px"></i>Cortadera &lt; 3 m/s (0–6 h y 11–16 h; muestra de 400)</span><span style="color:var(--fg2)"><i style="background:currentColor"></i>misma dirección</span><span style="color:var(--fg2)"><i class="dash"></i>espejo K = 10°</span></div>
+    <figcaption>Con viento flojo, los puntos forman dos manchas sobre la diagonal del espejo: la noche (Cortadera E, Chalsos O) y el día (al revés). Las horas fuertes se agrupan sobre la diagonal de igualdad, alrededor de 250–290°.</figcaption>
+  </figure>
+  <figure>
+    <h3>Prueba 2 · % de horas con Chalsos del ESE (80–170°), 11–15 h, según la radiación</h3>
+    <div class="chart" id="rad"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--co);opacity:.45;margin-right:6px"></i>Cortadera 0–4 m/s</span><span><i class="sw" style="background:var(--co);margin-right:6px"></i>Cortadera 4–6 m/s</span></div>
+    <figcaption>Radiación global medida en Cortadera, usada como índice de nubosidad (Chalsos no tiene piranómetro). Con la velocidad de Cortadera fija, la fracción del ESE sube con la radiación (67 → 87 % y 49 → 80 %), y también la velocidad mediana de Chalsos (2.1 → 3.0 y 2.4 → 3.4 m/s). Con la radiación fija, un westerly más fuerte reduce el ESE. Un remolino de sotavento tras el relieve del O haría lo contrario: crecería con el westerly.</figcaption>
+    <div class="tablewrap"><table id="radTable"></table></div>
+  </figure>
+</section>
+
+<section class="prose">
+  <h2>Lectura meteorológica</h2>
+  <ol class="steps">
+    <li><b>Dos circulaciones térmicas sobre ejes distintos.</b> Cortadera, en un alto con una torre de 10 m, mide la circulación del flanco andino: el viento sube hacia el NE de día y baja desde allí de noche. Chalsos está en la cabecera de una quebrada que, a esa altura, desciende hacia el ESE. De día el viento de valle sube por ella y llega del ESE. De noche el aire frío del terreno alto del O baja hacia esa misma cabecera.</li>
+    <li><b>La estación está en una divisoria.</b> El viento diurno no sigue subiendo después del sensor: cruza la divisoria y baja hacia la cuenca del NO. El viento nocturno tampoco sigue la pendiente local de 300 m (que cae hacia el NNE), sino la de 1 km. Esto ajusta peor <span class="tag">hipótesis</span>: entre 0.5 y 1 km a sotavento, la banda de cortes incluye tramos casi llanos.</li>
+    <li><b>Acoplamiento con viento fuerte.</b> Por encima de ~6 m/s, la turbulencia mecánica rompe la estratificación local y baja el viento regional hasta el suelo. Desde ese punto las dos estaciones coinciden. Así se comporta un viento térmico local, y es lo contrario de lo que haría un fallo del instrumento.</li>
+    <li><b>Para el control de calidad.</b> La dirección de Chalsos representa su sitio, no la zona. No sirve como vecina para validar otras veletas ni para el consenso espacial, pero no debe marcarse como fallo. En un agrupamiento por régimen quedará sola.</li>
+  </ol>
+  <div class="note" style="margin-top:16px">
+    <b>Límites.</b> El relieve es SRTM de 2000 a 30 m: no ve obras posteriores ni formas menores de esa escala, y los cortes a menos de 100 m de la estación dependen de una o dos celdas. Los cauces calculados con D8 muestran por dónde drena el terreno, no cauces cartografiados. La radiación viene de Cortadera, a 4 km. La dirección de Chalsos es una reconstrucción y es menos segura en las horas de transición. El periodo termina el 2026-09-13 porque desde ese día la torre de Cortadera tiene un giro de −73°.
+  </div>
+</section>
+
+<footer>Datos: base horaria AAQ (solo lectura). Cortadera: WS_ms_Avg y WindDir_D1_WVT. Chalsos: Table3 de 5 min (references/AAQ_Est_Chalsos_CR310_Table3.dat) reconstruido con wind_vector/north_mixture.py, entrenado con Cortadera, Papujune y Alto Quellaveco. Relieve: SRTM 30 m (OpenTopoData). <span id="nh"></span> horas comunes.</footer>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const D = /*DATA*/;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tip");
+const SECT = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+const card = d => SECT[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function hover(node, html) {
+  node.addEventListener("pointermove", ev => { tip.innerHTML = html; tip.hidden = false;
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - 270) + "px"; tip.style.top = (ev.clientY + 14) + "px"; });
+  node.addEventListener("pointerleave", () => tip.hidden = true);
+}
+const CH = D.stations.Chalsos, CO = D.stations.Cortadera;
+document.getElementById("nh").textContent = D.n_hours.toLocaleString("es");
+function regional() {
+  const dem = D.dem, nx = dem.nx, ny = dem.ny; let sx = 0, sy = 0, sz = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0, n = 0;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = i * dem.dx, y = j * dem.dx, z = dem.z[j * nx + i];
+    sx += x; sy += y; sz += z; sxx += x * x; syy += y * y; sxy += x * y; sxz += x * z; syz += y * z; n++; }
+  const mx = sx / n, my = sy / n, mz = sz / n, cxx = sxx / n - mx * mx, cyy = syy / n - my * my, cxy = sxy / n - mx * my,
+    cxz = sxz / n - mx * mz, cyz = syz / n - my * mz, det = cxx * cyy - cxy * cxy;
+  const gx = (cxz * cyy - cyz * cxy) / det, gy = (cyz * cxx - cxz * cxy) / det;
+  return { up: Math.round((Math.atan2(gx, gy) * 180 / Math.PI + 360) % 360), grad: Math.round(Math.hypot(gx, gy) * 1000) };
+}
+const REG = regional();
+document.getElementById("regdir").textContent = `${card(REG.up)} (${REG.up}°)`;
+document.getElementById("regslope").textContent = `${REG.grad} m/km`;
+for (const [id, st, lab] of [["pChD", CH, "dia"], ["pChN", CH, "noche"], ["pCoD", CO, "dia"], ["pCoN", CO, "noche"]]) {
+  const a = st.profiles[lab].az; document.getElementById(id).textContent = `${Math.round(a)}° (${card(a)})`; }
+
+/* ---------- Error del promedio aritmético ---------- */
+function aritChart() {
+  const W = 880, H = 230, m = { l: 48, r: 20, t: 12, b: 32 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Error del promedio aritmético por hora" });
+  const x = h => m.l + h / 23 * (W - m.l - m.r), y = v => m.t + (1 - v / 40) * (H - m.t - m.b);
+  for (const v of [0, 10, 20, 30, 40]) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis") }, svg);
+    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg, `${v} %`); }
+  for (let h = 0; h < 24; h += 3) el("text", { x: x(h), y: H - m.b + 18, "text-anchor": "middle" }, svg, `${h} h`);
+  for (const [name, st, col] of [["Cortadera", CO, "var(--co)"], ["Chalsos", CH, "var(--ch)"]]) {
+    el("path", { d: st.arit_err.map((v, h) => `${h ? "L" : "M"}${x(h)},${y(v)}`).join(""), fill: "none", stroke: col, "stroke-width": 2 }, svg);
+    st.arit_err.forEach((v, h) => { const c = el("circle", { cx: x(h), cy: y(v), r: 3, fill: col }, svg);
+      hover(el("circle", { cx: x(h), cy: y(v), r: 11, class: "hit" }, svg), `<b>${name} · ${h} h</b><br>${v} % de horas con error > 45°`); });
+    const pk = st.arit_err.indexOf(Math.max(...st.arit_err));
+    el("text", { x: x(pk) + 8, y: y(st.arit_err[pk]) - 6, class: "lbl" }, svg, `${name} ${st.arit_err[pk]} %`);
+  }
+  document.getElementById("aritErr").appendChild(svg);
+}
+
+/* ---------- Mapa ---------- */
+function drawMap() {
+  const cv = document.getElementById("map"), dem = D.dem;
+  const nx = dem.nx, ny = dem.ny, Z = dem.z;
+  const W = 860, H = Math.round(W * (ny - 1) / (nx - 1)), dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.maxWidth = W + "px"; cv.style.margin = "0 auto";
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const zmin = Math.min(...Z), zmax = Math.max(...Z);
+  const ext = { x0: dem.x0, x1: dem.x0 + dem.dx * (nx - 1), y0: dem.y0, y1: dem.y0 + dem.dx * (ny - 1) };
+  const s = W / (ext.x1 - ext.x0);
+  const px = x => (x - ext.x0) * s, py = y => (ext.y1 - y) * s;
+  const z = (i, j) => Z[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))];
+  const zb = (fx, fy) => { const i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j;
+    return z(i, j) * (1 - a) * (1 - b) + z(i + 1, j) * a * (1 - b) + z(i, j + 1) * (1 - a) * b + z(i + 1, j + 1) * a * b; };
+  const hex = h => { h = h.replace("#", ""); return [0, 2, 4].map(k => parseInt(h.slice(k, k + 2), 16)); };
+  const lo = hex(css("--terrain-lo")), hi = hex(css("--terrain-hi"));
+  const img = g.createImageData(W, H), az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180;
+  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
+    const fx = xx / s / dem.dx, fy = (ext.y1 - ext.y0 - yy / s) / dem.dx, h = zb(fx, fy);
+    const dzx = (zb(fx + 1, fy) - zb(fx - 1, fy)) / (2 * dem.dx) * 2.5, dzy = (zb(fx, fy + 1) - zb(fx, fy - 1)) / (2 * dem.dx) * 2.5;
+    const slope = Math.atan(Math.hypot(dzx, dzy)), aspect = Math.atan2(-dzx, -dzy);
+    let sh = Math.cos(alt) * Math.cos(slope) + Math.sin(alt) * Math.sin(slope) * Math.cos(az - aspect);
+    sh = 0.55 + 0.6 * (sh - 0.6);
+    const t = (h - zmin) / (zmax - zmin), k = (yy * W + xx) * 4;
+    for (let c = 0; c < 3; c++) img.data[k + c] = Math.max(0, Math.min(255, (lo[c] + (hi[c] - lo[c]) * t) * (0.55 + 0.55 * sh)));
+    img.data[k + 3] = 255;
+  }
+  const aux = document.createElement("canvas"); aux.width = W; aux.height = H; aux.getContext("2d").putImageData(img, 0, 0);
+  g.drawImage(aux, 0, 0, W, H);
+  g.strokeStyle = css("--contour");
+  for (let lev = Math.ceil(zmin / 50) * 50; lev < zmax; lev += 50) {
+    g.lineWidth = lev % 250 === 0 ? 1.3 : 0.6; g.beginPath();
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const c = [z(i, j), z(i + 1, j), z(i + 1, j + 1), z(i, j + 1)], p = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], cr = [];
+      for (let e = 0; e < 4; e++) { const a = c[e], b = c[(e + 1) % 4];
+        if ((a < lev) !== (b < lev)) { const t = (lev - a) / (b - a), A = p[e], B = p[(e + 1) % 4]; cr.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } }
+      for (let q = 0; q + 1 < cr.length; q += 2) { g.moveTo(px(ext.x0 + cr[q][0] * dem.dx), py(ext.y0 + cr[q][1] * dem.dx));
+        g.lineTo(px(ext.x0 + cr[q + 1][0] * dem.dx), py(ext.y0 + cr[q + 1][1] * dem.dx)); }
+    }
+    g.stroke();
+  }
+  // Cauces
+  g.strokeStyle = css("--stream"); g.lineCap = "round";
+  for (const [i, j, bi, bj, acc] of D.drainage) {
+    g.lineWidth = Math.min(4.5, 0.6 + Math.log10(acc / 40) * 2.2); g.beginPath();
+    g.moveTo(px(ext.x0 + i * dem.dx), py(ext.y0 + j * dem.dx)); g.lineTo(px(ext.x0 + bi * dem.dx), py(ext.y0 + bj * dem.dx)); g.stroke();
+  }
+  const fg = css("--fg"), fg2 = css("--fg2"), surf = css("--surface");
+  // Pendiente regional
+  const rx = W - 96, ry = 96, rr = REG.up * Math.PI / 180;
+  g.fillStyle = surf; g.globalAlpha = .88; g.fillRect(rx - 84, ry - 80, 168, 160); g.globalAlpha = 1;
+  g.strokeStyle = css("--muted"); g.fillStyle = css("--muted"); g.lineWidth = 4;
+  const ax0 = rx - Math.sin(rr) * 38, ay0 = ry + Math.cos(rr) * 38 - 10, ax1 = rx + Math.sin(rr) * 38, ay1 = ry - Math.cos(rr) * 38 - 10;
+  g.beginPath(); g.moveTo(ax0, ay0); g.lineTo(ax1 - Math.sin(rr) * 10, ay1 + Math.cos(rr) * 10); g.stroke();
+  g.beginPath(); g.moveTo(ax1, ay1); g.lineTo(ax1 - Math.sin(rr - .45) * 16, ay1 + Math.cos(rr - .45) * 16); g.lineTo(ax1 - Math.sin(rr + .45) * 16, ay1 + Math.cos(rr + .45) * 16); g.fill();
+  g.fillStyle = fg2; g.textAlign = "center"; g.font = "600 12px IBM Plex Sans, sans-serif"; g.fillText("sube la pendiente regional", rx, ry + 50);
+  g.font = "12px IBM Plex Sans, sans-serif"; g.fillText(`${REG.up}° · ${REG.grad} m/km`, rx, ry + 66);
+  // Rosas y estaciones
+  for (const [name, st, colv] of [["Cortadera", CO, "--co"], ["Chalsos", CH, "--ch"]]) {
+    const x = px(st.x), y = py(st.y), col = css(colv), R = 64;
+    const maxp = Math.max(...st.roses.dia, ...st.roses.noche);
+    for (const [lab, fill] of [["dia", true], ["noche", false]]) {
+      g.beginPath();
+      st.roses[lab].forEach((p, k) => { const a = k * 22.5 * Math.PI / 180, r = 8 + R * Math.sqrt(p / maxp);
+        const X = x + Math.sin(a) * r, Y = y - Math.cos(a) * r; k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+      g.closePath();
+      if (fill) { g.fillStyle = col; g.globalAlpha = .45; g.fill(); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 1.5; g.stroke(); }
+      else { g.strokeStyle = surf; g.lineWidth = 5; g.stroke(); g.strokeStyle = col; g.lineWidth = 2.2; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]); }
+    }
+    g.beginPath(); g.arc(x, y, 6, 0, 2 * Math.PI); g.fillStyle = col; g.fill(); g.lineWidth = 2.5; g.strokeStyle = surf; g.stroke();
+    const sub = `${Math.round(st.z)} m · ${st.sensor === "climavue" ? "ClimaVUE" : "torre 10 m"}`;
+    const d1 = `día del ${SECT[st.roses.dia_mode.sector]} · noche del ${SECT[st.roses.noche_mode.sector]}`;
+    const lx = x + 90, ly = y - 28;
+    g.font = "12px IBM Plex Sans, sans-serif";
+    const bw = Math.max(g.measureText(sub).width, g.measureText(d1).width) + 22;
+    g.fillStyle = surf; g.globalAlpha = .92; g.fillRect(lx - 10, ly - 19, bw, 58); g.globalAlpha = 1;
+    g.fillStyle = col; g.fillRect(lx - 10, ly - 19, 3, 58);
+    g.textAlign = "left"; g.font = "600 14px IBM Plex Sans, sans-serif"; g.fillStyle = fg; g.fillText(name, lx, ly);
+    g.font = "12px IBM Plex Sans, sans-serif"; g.fillStyle = fg2; g.fillText(sub, lx, ly + 17); g.fillText(d1, lx, ly + 32);
+  }
+  g.fillStyle = fg; g.font = "600 13px IBM Plex Sans, sans-serif"; g.textAlign = "center";
+  g.fillText("N", 30, 26); g.beginPath(); g.moveTo(30, 32); g.lineTo(23, 54); g.lineTo(30, 48); g.lineTo(37, 54); g.closePath(); g.fill();
+  const km = 1000 * s, bx = 20, by = H - 20;
+  g.fillStyle = surf; g.globalAlpha = .88; g.fillRect(bx - 8, by - 22, km + 30, 32); g.globalAlpha = 1;
+  g.fillStyle = fg; g.fillRect(bx, by, km, 3); g.font = "12px IBM Plex Sans, sans-serif"; g.textAlign = "left"; g.fillText("1 km", bx, by - 8);
+}
+
+/* ---------- Mapas de frecuencia hora × sector ---------- */
+const BINS = [0, 2, 5, 10, 15, 20, 30, 40];
+const binColor = v => { let k = 0; for (let i = 0; i < BINS.length; i++) if (v >= BINS[i]) k = i; return css(`--s${k}`); };
+function heat(id, st, name) {
+  const W = 430, H = 392, m = { l: 62, r: 8, t: 8, b: 42 }, cw = (W - m.l - m.r) / 24, rh = (H - m.t - m.b) / 16;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Frecuencia por hora y sector en ${name}` });
+  // fila 0 (abajo) = N; sube hacia E, S, O
+  const yRow = k => m.t + (15 - k) * rh;
+  for (let h = 0; h < 24; h++) for (let k = 0; k < 16; k++) {
+    const v = st.heat[h][k];
+    const r = el("rect", { x: m.l + h * cw + .5, y: yRow(k) + .5, width: cw - 1, height: rh - 1, fill: binColor(v) }, svg);
+    hover(r, `<b>${name} · ${h} h · ${SECT[k]}</b><br>${v} % de las horas con viento<br>calma (< 0.5 m/s): ${st.calm[h]} %`);
+  }
+  st.modal.forEach((mo, h) => el("rect", { x: m.l + h * cw + 1, y: yRow(mo.sector) + 1, width: cw - 2, height: rh - 2, fill: "none",
+    stroke: css("--fg"), "stroke-width": 1.5, "pointer-events": "none" }, svg));
+  for (const [k, t] of [[0, "N · 0°"], [4, "E · 90°"], [8, "S · 180°"], [12, "Oeste · 270°"]]) el("text", { x: m.l - 6, y: yRow(k) + rh / 2 + 4, "text-anchor": "end", class: "lbl" }, svg, t);
+  for (let h = 0; h < 24; h += 3) el("text", { x: m.l + (h + .5) * cw, y: H - m.b + 16, "text-anchor": "middle" }, svg, `${h} h`);
+  el("text", { x: W - m.r, y: H - 4, "text-anchor": "end" }, svg, "hora (final del intervalo)");
+  document.getElementById(id).appendChild(svg);
+}
+function heatLegend() {
+  const L = document.getElementById("heatLegend"); L.innerHTML = "<span>% de las horas con viento ≥ 0.5 m/s a esa hora:</span>";
+  BINS.forEach((b, i) => { const s = document.createElement("span");
+    s.innerHTML = `<i class="sw" style="background:var(--s${i});border:1px solid var(--rule);margin-right:4px"></i>${i < BINS.length - 1 ? `${b}–${BINS[i + 1]}` : `≥ ${b}`}`; L.appendChild(s); });
+  const s = document.createElement("span"); s.innerHTML = `<i class="sw" style="border:1.5px solid var(--fg);margin-right:4px"></i>sector modal`; L.appendChild(s);
+}
+
+function speedChart() {
+  const W = 880, H = 210, m = { l: 48, r: 20, t: 12, b: 32 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Velocidad media por hora" });
+  const x = h => m.l + h / 23 * (W - m.l - m.r), y = v => m.t + (1 - v / 6) * (H - m.t - m.b);
+  for (const v of [0, 2, 4, 6]) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis") }, svg);
+    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg, v); }
+  for (let h = 0; h < 24; h += 3) el("text", { x: x(h), y: H - m.b + 18, "text-anchor": "middle" }, svg, `${h} h`);
+  for (const [name, st, col] of [["Cortadera", CO, "var(--co)"], ["Chalsos", CH, "var(--ch)"]]) {
+    el("path", { d: st.speed.map((v, h) => `${h ? "L" : "M"}${x(h)},${y(v)}`).join(""), fill: "none", stroke: col, "stroke-width": 2 }, svg);
+    st.speed.forEach((v, h) => hover(el("circle", { cx: x(h), cy: y(v), r: 11, class: "hit" }, svg), `<b>${name} · ${h} h</b><br>${v.toFixed(2)} m/s`));
+    const pk = st.speed.indexOf(Math.max(...st.speed));
+    el("circle", { cx: x(pk), cy: y(st.speed[pk]), r: 4.5, fill: col, stroke: css("--surface"), "stroke-width": 2 }, svg);
+    el("text", { x: x(pk) + 10, y: y(st.speed[pk]) - 6, class: "lbl" }, svg, `${name} ${st.speed[pk].toFixed(1)} m/s`);
+  }
+  document.getElementById("speed").appendChild(svg);
+}
+
+/* ---------- Cortes ---------- */
+function profile(id, st, lab, colv) {
+  const p = st.profiles[lab], W = 430, H = 250, m = { l: 48, r: 12, t: 26, b: 40 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Corte del terreno, ${lab}` });
+  const zmin = -250, zmax = 300;
+  const x = d => m.l + (d + 2490) / 4980 * (W - m.l - m.r), y = v => m.t + (1 - (v - zmin) / (zmax - zmin)) * (H - m.t - m.b);
+  for (let v = -200; v <= 300; v += 100) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis"), "stroke-width": v ? 1 : 1.5 }, svg);
+    el("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg, `${v > 0 ? "+" : ""}${v}`); }
+  for (const d of [-2000, -1000, 0, 1000, 2000]) el("text", { x: x(d), y: H - m.b + 16, "text-anchor": "middle" }, svg, `${d / 1000} km`);
+  el("text", { x: m.l, y: H - 6 }, svg, `← viene de ${Math.round(p.az)}°`);
+  el("text", { x: W - m.r, y: H - 6, "text-anchor": "end" }, svg, `va hacia ${Math.round((p.az + 180) % 360)}° →`);
+  el("text", { x: m.l, y: 14 }, svg, "m respecto a la estación");
+  const band = p.d.map((d, i) => `${i ? "L" : "M"}${x(d).toFixed(1)},${y(p.hi[i]).toFixed(1)}`).join("") +
+    p.d.slice().reverse().map((d, i) => `L${x(d).toFixed(1)},${y(p.lo[p.d.length - 1 - i]).toFixed(1)}`).join("") + "Z";
+  el("path", { d: band, fill: `var(${colv})`, "fill-opacity": .16, stroke: "none" }, svg);
+  el("path", { d: p.d.map((d, i) => `${i ? "L" : "M"}${x(d).toFixed(1)},${y(p.med[i]).toFixed(1)}`).join(""), fill: "none", stroke: `var(${colv})`, "stroke-width": 2 }, svg);
+  // flecha del viento sobre la estación
+  const ay = y(0) - 34;
+  el("line", { x1: x(-700), x2: x(560), y1: ay, y2: ay, stroke: css("--fg"), "stroke-width": 1.6 }, svg);
+  el("path", { d: `M${x(700)},${ay} l-10,-5 v10 z`, fill: css("--fg") }, svg);
+  el("text", { x: x(0), y: ay - 7, "text-anchor": "middle", class: "lbl" }, svg, "viento");
+  el("circle", { cx: x(0), cy: y(0), r: 5, fill: `var(${colv})`, stroke: css("--surface"), "stroke-width": 2 }, svg);
+  p.d.forEach((d, i) => { if (i % 4) return;
+    hover(el("rect", { x: x(d) - 8, y: m.t, width: 16, height: H - m.t - m.b, class: "hit" }, svg),
+      `<b>${(d / 1000).toFixed(2)} km</b> (${d < 0 ? "de donde viene" : d > 0 ? "hacia donde va" : "estación"})<br>mediana ${p.med[i] > 0 ? "+" : ""}${Math.round(p.med[i])} m<br>banda ${Math.round(p.lo[i])} a ${Math.round(p.hi[i])} m`); });
+  document.getElementById(id).appendChild(svg);
+}
+
+/* ---------- Pruebas ---------- */
+function bySpeedChart() {
+  const W = 880, H = 260, m = { l: 48, r: 20, t: 18, b: 46 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Coincidencia según velocidad" });
+  const defs = el("defs", {}, svg), pat = el("pattern", { id: "hatch", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: css("--fg2"), "stroke-width": 2 }, pat);
+  const B = D.by_speed, bw = (W - m.l - m.r) / B.length, y = v => m.t + (1 - v / 100) * (H - m.t - m.b);
+  for (const v of [0, 25, 50, 75, 100]) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis") }, svg);
+    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg, `${v} %`); }
+  B.forEach((b, i) => {
+    const x0 = m.l + i * bw, w = bw * .3, xa = x0 + bw / 2 - w - 1.5, xb = x0 + bw / 2 + 1.5;
+    const lab = b.hi >= 30 ? `≥ ${b.lo} m/s` : `${b.lo}–${b.hi} m/s`;
+    el("text", { x: x0 + bw / 2, y: H - m.b + 18, "text-anchor": "middle", class: "lbl" }, svg, lab);
+    el("text", { x: x0 + bw / 2, y: H - m.b + 34, "text-anchor": "middle" }, svg, `n = ${b.n.toLocaleString("es")}`);
+    const bar = (xx, v, fill, stroke) => el("path", { d: `M${xx},${y(0)}V${Math.min(y(v) + 4, y(0))}q0,-4 4,-4h${w - 8}q4,0 4,4V${y(0)}Z`, fill, stroke: stroke || "none", "stroke-width": 1.2 }, svg);
+    bar(xa, b.same45, css("--fg2")); bar(xb, b.mirror45, "url(#hatch)", css("--fg2"));
+    el("text", { x: xa + w / 2, y: y(b.same45) - 6, "text-anchor": "middle", class: "lbl" }, svg, Math.round(b.same45));
+    el("text", { x: xb + w / 2, y: y(b.mirror45) - 6, "text-anchor": "middle", class: "lbl" }, svg, Math.round(b.mirror45));
+    hover(el("rect", { x: x0, y: m.t, width: bw, height: H - m.t - m.b, class: "hit" }, svg),
+      `<b>Cortadera ${lab}</b> (${b.n} h)<br>igual que Cortadera: ${b.same45} %<br>como espejo: ${b.mirror45} %<br>|diferencia| mediana ${b.med_abs}°`);
+  });
+  el("line", { x1: m.l + 3 * bw, x2: m.l + 3 * bw, y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-dasharray": "4 3" }, svg);
+  document.getElementById("bySpeed").appendChild(svg);
+}
+function scatterChart() {
+  const S = 500, m = 52, W = S + m + 20, H = S + m;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Dirección de Chalsos frente a Cortadera", style: "max-width:600px;margin:auto" });
+  const x = d => m + d / 360 * S, y = d => 12 + (1 - d / 360) * (S - 12);
+  for (const d of [0, 90, 180, 270, 360]) {
+    el("line", { x1: x(d), x2: x(d), y1: y(0), y2: y(360), stroke: css("--grid") }, svg);
+    el("line", { x1: x(0), x2: x(360), y1: y(d), y2: y(d), stroke: css("--grid") }, svg);
+    el("text", { x: x(d), y: y(0) + 18, "text-anchor": "middle" }, svg, `${d}°`);
+    el("text", { x: m - 8, y: y(d) + 4, "text-anchor": "end" }, svg, `${d}°`);
+  }
+  el("text", { x: x(180), y: H - 2, "text-anchor": "middle", class: "lbl" }, svg, "Cortadera (D1), de dónde viene");
+  el("text", { x: 12, y: y(180), "text-anchor": "middle", class: "lbl", transform: `rotate(-90 12 ${y(180)})` }, svg, "Chalsos (reconstruida)");
+  el("line", { x1: x(0), y1: y(0), x2: x(360), y2: y(360), stroke: css("--fg2"), "stroke-width": 1.5 }, svg);
+  el("polyline", { points: `${x(0)},${y(10)} ${x(10)},${y(0)}`, stroke: css("--fg2"), "stroke-width": 1.5, "stroke-dasharray": "6 4", fill: "none" }, svg);
+  el("polyline", { points: `${x(10)},${y(360)} ${x(360)},${y(10)}`, stroke: css("--fg2"), "stroke-width": 1.5, "stroke-dasharray": "6 4", fill: "none" }, svg);
+  for (const [set, col, r, op] of [[D.scatter.weak, css("--muted"), 3, .45], [D.scatter.strong, css("--ch"), 3.6, .8]]) {
+    const gr = el("g", {}, svg);
+    for (const [a, b, h] of set) hover(el("circle", { cx: x(a), cy: y(b), r, fill: col, "fill-opacity": op, stroke: css("--surface"), "stroke-width": .8 }, gr),
+      `${h} h · Cortadera ${a}° · Chalsos ${b}°`);
+  }
+  for (const [tx, ty, t, cls] of [[x(240), y(352), "fuerte: sobre la igualdad", "lbl strong"], [x(98), y(300), "noche, flojo", "lbl"], [x(262), y(70), "día, flojo", "lbl"]]) {
+    el("text", { x: tx, y: ty, "text-anchor": "middle", class: cls, "paint-order": "stroke", stroke: css("--surface"), "stroke-width": 4 }, svg, t); }
+  document.getElementById("scatter").appendChild(svg);
+}
+function radChart() {
+  const rows = D.rad, classes = [...new Set(rows.map(r => r.sr))];
+  const W = 880, H = 250, m = { l: 48, r: 20, t: 18, b: 40 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Viento del ESE en Chalsos según radiación" });
+  const y = v => m.t + (1 - v / 100) * (H - m.t - m.b), bw = (W - m.l - m.r) / classes.length;
+  for (const v of [0, 25, 50, 75, 100]) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis") }, svg);
+    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg, `${v} %`); }
+  classes.forEach((c, i) => {
+    const x0 = m.l + i * bw, w = bw * .28, lab = c === "900-2000" ? "≥ 900 W/m²" : c.replace("-", "–") + " W/m²";
+    el("text", { x: x0 + bw / 2, y: H - m.b + 20, "text-anchor": "middle", class: "lbl" }, svg, lab);
+    rows.filter(r => r.sr === c).forEach((r, j) => {
+      const xa = x0 + bw / 2 + (j ? 1.5 : -w - 1.5);
+      el("path", { d: `M${xa},${y(0)}V${y(r.pct_ese) + 4}q0,-4 4,-4h${w - 8}q4,0 4,4V${y(0)}Z`, fill: css("--co"), "fill-opacity": j ? 1 : .45 }, svg);
+      el("text", { x: xa + w / 2, y: y(r.pct_ese) - 6, "text-anchor": "middle", class: "lbl" }, svg, Math.round(r.pct_ese));
+      hover(el("rect", { x: xa, y: m.t, width: w, height: H - m.t - m.b, class: "hit" }, svg),
+        `<b>${lab} · Cortadera ${r.co_ws} m/s</b><br>Chalsos del ESE: ${r.pct_ese} %<br>velocidad mediana ${r.ch_ws} m/s · n = ${r.n}`);
+    });
+  });
+  document.getElementById("rad").appendChild(svg);
+  document.getElementById("radTable").innerHTML = `<thead><tr><th>Radiación (W/m²)</th><th>Cortadera (m/s)</th><th>Horas</th><th>Chalsos del ESE</th><th>Velocidad mediana Chalsos</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.sr.replace("-", "–")}</td><td>${r.co_ws.replace("-", "–")}</td><td>${r.n}</td><td>${r.pct_ese} %</td><td>${r.ch_ws} m/s</td></tr>`).join("") + "</tbody>";
+}
+
+function render() {
+  for (const id of ["aritErr", "heatCo", "heatCh", "speed", "profChD", "profChN", "profCoD", "profCoN", "bySpeed", "scatter", "rad"]) document.getElementById(id).innerHTML = "";
+  aritChart(); drawMap(); heat("heatCo", CO, "Cortadera"); heat("heatCh", CH, "Chalsos"); heatLegend(); speedChart();
+  profile("profChD", CH, "dia", "--ch"); profile("profChN", CH, "noche", "--ch"); profile("profCoD", CO, "dia", "--co"); profile("profCoN", CO, "noche", "--co");
+  bySpeedChart(); scatterChart(); radChart();
+}
+render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+document.fonts && document.fonts.ready.then(drawMap);
+</script>

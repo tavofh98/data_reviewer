@@ -232,7 +232,7 @@ Error medio en grados por hora y, entre paréntesis, de la media circular mensua
 | H4 historia propia | 10.3 | 57.9 | 7.7 | 10.0 | 11.1 | 17.2 |
 | Techo | 7.0 | 13.5 | 6.6 | 7.1 | 7.6 | 13.7 |
 
-Con historia propia la media mensual baja a la mitad sin empeorar las horas sin viento del norte; la transferencia entre estaciones no sirve en Chalsos (un mes a 90°). **Uso:** guía general para promedios de semanas o meses, no valor por hora. Limitaciones: arrastra el error de la reconstrucción usada como etiqueta y deja de valer si cambia el régimen (traslado, torre girada). Scripts de la prueba fuera del repositorio (no se reprodujeron como módulo).
+Con historia propia la media mensual baja a la mitad sin empeorar las horas sin viento del norte; la transferencia entre estaciones no sirve en Chalsos (un mes a 90°). **Uso:** guía general para promedios de semanas o meses, no valor por hora. Limitaciones: arrastra el error de la reconstrucción usada como etiqueta y deja de valer si cambia el régimen (traslado, torre girada). La fila de Chalsos se reproduce con `chalsos_wind/hourly_h4.py` (2026-11-20: 13 686 h de entrenamiento, mes medio 10.9°, mes peor 18.2°, por cambios menores de la base y de los conjuntos alineados); el resto de filas no tiene script en el repositorio.
 
 ## 4. Qué implica para la base y `anglo_reporte`
 
