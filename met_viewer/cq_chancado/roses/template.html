@@ -1,0 +1,184 @@
+<title>Campamento Quellaveco por tramos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cabecera de lectura y matriz 2×2 de mapas (una columna en teléfono); misma familia visual que el caso Chalsos */
+:root {
+  --bg: #f6f5f1; --surface: #fcfcfb; --fg: #1d1c19; --fg2: #55534d; --muted: #8a877f; --rule: #dcd9cf;
+  --cq: #c2502a; --ch: #5b4a9e; --nb: #4d4a43;
+  --terrain-lo: #e9e4d6; --terrain-hi: #8f7f63; --contour: rgba(60,50,30,.26); --stream: #3b6f8f;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg2: #c3c2b7; --muted: #8f8c84; --rule: #33322e;
+  --cq: #ee7a4c; --ch: #ad9cf0; --nb: #d9d6cc;
+  --terrain-lo: #2a2823; --terrain-hi: #8a7c62; --contour: rgba(240,230,210,.2); --stream: #7fb2d3; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg2: #c3c2b7; --muted: #8f8c84; --rule: #33322e;
+  --cq: #ee7a4c; --ch: #ad9cf0; --nb: #d9d6cc;
+  --terrain-lo: #2a2823; --terrain-hi: #8a7c62; --contour: rgba(240,230,210,.2); --stream: #7fb2d3; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; }
+main { max-width: 1040px; margin: 0 auto; display: grid; gap: 28px; }
+.prose { max-width: 70ch; }
+h1 { font-family: var(--display); font-weight: 650; font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.12; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0 0 10px; }
+.eyebrow { font: 500 .78rem var(--mono); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+.k { font-family: var(--mono); font-size: .92em; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.head b { font: 600 .82rem var(--body); letter-spacing: .08em; text-transform: uppercase; }
+.head span { font: .82rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+canvas { width: 100%; height: auto; display: block; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .86rem; color: var(--fg2); font-variant-numeric: tabular-nums; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .86rem; color: var(--fg2); align-items: center; }
+.legend i { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+.note { font-size: .88rem; color: var(--fg2); max-width: 90ch; }
+footer { font-size: .84rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
+</style>
+
+<main>
+  <header class="prose">
+    <div class="eyebrow">Camp_Quellaveco · Young 05103 en torre</div>
+    <h1>Dirección cruda por tramos sobre el relieve</h1>
+    <p>Cuatro tramos de orientación homogénea de la veleta entre la reubicación del 2022-10-06 y el inicio del deterioro (2026-08-10), separados por los saltos de la dirección diurna, más el anemómetro nuevo instalado el 2026-11-18. Arriba, T4; en la matriz, T1, T2, T3 y el nuevo. El periodo del 2026-08-10 al 2026-11-18 (deterioro, base cambiada y abatimiento) no se muestra. Dirección vectorial del logger (<span class="k">WindDir_D1_WVT</span>) sin ningún giro aplicado. En violeta, Chancado primario (ClimaVUE, sin dirección vectorial en el logger): su dirección horaria se reconstruyó como media de vectores a partir de los registros de 5 min de sus seis tablas (una por programa del logger), que empiezan el 2022-12-08; en T1 cubre desde esa fecha.</p>
+  </header>
+
+  <div class="legend">
+    <span><i style="background:var(--cq);opacity:.5"></i>día, 11–16 h (rosa rellena)</span>
+    <span><i style="border:2px dashed var(--cq)"></i>noche, 0–6 h (contorno)</span>
+    <span><i style="background:var(--ch);opacity:.5"></i><i style="border:2px dashed var(--ch)"></i>Chancado primario, día y noche (desplazada, unida a su posición)</span>
+    <span style="color:var(--stream)"><i style="height:3px;background:currentColor;vertical-align:middle"></i>cauces D8 (cuenca ≥ 0.6 km²)</span>
+    <span>curvas cada 50 m</span>
+  </div>
+
+  <div class="grid"><div id="new"></div><p class="note" id="newnote"></p></div>
+  <div class="grid" id="grid"></div>
+
+  <p class="note">Rosas de 16 sectores (22.5°) con horas de al menos 0.5 m/s, apuntando hacia donde viene el viento; el radio crece con la raíz de la frecuencia y usa la misma escala en los cuatro mapas. Relieve SRTM 30 m (año 2000) remuestreado a 120 m, sombreado desde el NO; no muestra la plataforma del campamento ni la mina. Los cauces se calcularon por máxima pendiente sobre esa rejilla. Puntos grises: otras estaciones dentro del recuadro. La rosa de Chancado primario usa la misma escala; está dibujada fuera de su sitio (a unos 600 m de Campamento quedarían superpuestas) y la línea punteada la une a su posición.</p>
+  <footer>Datos: base horaria AAQ (vista met_corrected, solo lectura); Chancado primario, Table3 de 5 min del logger reconstruido a dirección horaria vectorial (wind_vector/rescue.py, horas con al menos 9 registros). Resultante ponderada por velocidad; calma = horas por debajo de 0.5 m/s en esa franja según la base horaria.</footer>
+</main>
+
+<script>
+const D = /*DATA*/;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SECT = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+const fmt = d => d.split("-").reverse().join("/");
+const W = 480, dem = D.dem, nx = dem.nx, ny = dem.ny, Z = dem.z;
+const H = Math.round(W * (ny - 1) / (nx - 1));
+const ext = { x0: dem.x0, x1: dem.x0 + dem.dx * (nx - 1), y0: dem.y0, y1: dem.y0 + dem.dx * (ny - 1) };
+const s = W / (ext.x1 - ext.x0), px = x => (x - ext.x0) * s, py = y => (ext.y1 - y) * s;
+const MAXP = Math.max(...D.periods.flatMap(p => [...p.dia.rose, ...p.noche.rose,
+  ...(p.chancado ? [...p.chancado.dia.rose, ...p.chancado.noche.rose] : [])]));
+// Rosa de Chancado desplazada al NO (su lado) para que no tape la de Campamento
+const CH_AT = [100, 185];
+
+function roses(g, x, y, p, col, surf) {
+  for (const [lab, fill] of [["dia", true], ["noche", false]]) {
+    g.beginPath();
+    p[lab].rose.forEach((v, k) => { const a = k * 22.5 * Math.PI / 180, r = 6 + 92 * Math.sqrt(v / MAXP);
+      const X = x + Math.sin(a) * r, Y = y - Math.cos(a) * r; k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+    g.closePath();
+    if (fill) { g.fillStyle = col; g.globalAlpha = .5; g.fill(); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 1.5; g.stroke(); }
+    else { g.strokeStyle = surf; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = col; g.lineWidth = 2; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]); }
+  }
+  g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = surf; g.stroke();
+}
+const line = (lab, q) => `<dt>${lab}</dt><dd>resultante <span class="k">${q.res}°</span> (constancia ${q.R.toFixed(2)}) · modal ${SECT[q.modal]} · ${q.n.toLocaleString("es")} h · calma ${q.calm.toFixed(1)} %</dd>`;
+
+function terrain() {
+  const z = (i, j) => Z[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))];
+  const zb = (fx, fy) => { const i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j;
+    return z(i, j) * (1 - a) * (1 - b) + z(i + 1, j) * a * (1 - b) + z(i, j + 1) * (1 - a) * b + z(i + 1, j + 1) * a * b; };
+  const hex = h => { h = h.replace("#", ""); return [0, 2, 4].map(k => parseInt(h.slice(k, k + 2), 16)); };
+  const lo = hex(css("--terrain-lo")), hi = hex(css("--terrain-hi"));
+  const zmin = Math.min(...Z), zmax = Math.max(...Z), dpr = Math.min(devicePixelRatio || 1, 2);
+  const cv = document.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const img = g.createImageData(W, H), az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180;
+  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
+    const fx = xx / s / dem.dx, fy = (ext.y1 - ext.y0 - yy / s) / dem.dx, h = zb(fx, fy);
+    const dzx = (zb(fx + 1, fy) - zb(fx - 1, fy)) / (2 * dem.dx) * 2.5, dzy = (zb(fx, fy + 1) - zb(fx, fy - 1)) / (2 * dem.dx) * 2.5;
+    const slope = Math.atan(Math.hypot(dzx, dzy)), aspect = Math.atan2(-dzx, -dzy);
+    let sh = Math.cos(alt) * Math.cos(slope) + Math.sin(alt) * Math.sin(slope) * Math.cos(az - aspect);
+    sh = 0.55 + 0.6 * (sh - 0.6);
+    const t = (h - zmin) / (zmax - zmin), k = (yy * W + xx) * 4;
+    for (let c = 0; c < 3; c++) img.data[k + c] = Math.max(0, Math.min(255, (lo[c] + (hi[c] - lo[c]) * t) * (0.55 + 0.55 * sh)));
+    img.data[k + 3] = 255;
+  }
+  const aux = document.createElement("canvas"); aux.width = W; aux.height = H; aux.getContext("2d").putImageData(img, 0, 0);
+  g.drawImage(aux, 0, 0, W, H);
+  g.strokeStyle = css("--contour");
+  for (let lev = Math.ceil(zmin / 50) * 50; lev < zmax; lev += 50) {
+    g.lineWidth = lev % 250 === 0 ? 1.2 : 0.55; g.beginPath();
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const c = [z(i, j), z(i + 1, j), z(i + 1, j + 1), z(i, j + 1)], p = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], cr = [];
+      for (let e = 0; e < 4; e++) { const a = c[e], b = c[(e + 1) % 4];
+        if ((a < lev) !== (b < lev)) { const t = (lev - a) / (b - a), A = p[e], B = p[(e + 1) % 4]; cr.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); } }
+      for (let q = 0; q + 1 < cr.length; q += 2) { g.moveTo(px(ext.x0 + cr[q][0] * dem.dx), py(ext.y0 + cr[q][1] * dem.dx));
+        g.lineTo(px(ext.x0 + cr[q + 1][0] * dem.dx), py(ext.y0 + cr[q + 1][1] * dem.dx)); }
+    }
+    g.stroke();
+  }
+  g.strokeStyle = css("--stream"); g.lineCap = "round";
+  for (const [i, j, bi, bj, acc] of D.drainage) {
+    g.lineWidth = Math.min(4, 0.6 + Math.log10(acc / 40) * 2); g.beginPath();
+    g.moveTo(px(ext.x0 + i * dem.dx), py(ext.y0 + j * dem.dx)); g.lineTo(px(ext.x0 + bi * dem.dx), py(ext.y0 + bj * dem.dx)); g.stroke();
+  }
+  return cv;
+}
+
+function panel(base, p) {
+  const fig = document.createElement("figure");
+  fig.innerHTML = `<div class="head"><b>${p.id}</b><span>${fmt(p.start)} → ${fmt(p.end)}</span></div>`;
+  const cv = document.createElement("canvas"), dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.setAttribute("aria-label", `Mapa de relieve con las rosas de día y de noche de Campamento Quellaveco, tramo ${p.id}`);
+  const g = cv.getContext("2d"); g.drawImage(base, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fg = css("--fg"), fg2 = css("--fg2"), surf = css("--surface"), col = css("--cq"), nb = css("--nb");
+  g.font = "11px IBM Plex Sans, sans-serif"; g.textAlign = "left";
+  for (const n of D.neighbours) {
+    const x = px(n.x), y = py(n.y);
+    g.beginPath(); g.arc(x, y, 3.5, 0, 2 * Math.PI); g.fillStyle = nb; g.fill(); g.lineWidth = 1.5; g.strokeStyle = surf; g.stroke();
+    g.lineWidth = 3; g.strokeStyle = surf; g.strokeText(n.name, x + 6, y + 4); g.fillStyle = fg2; g.fillText(n.name, x + 6, y + 4);
+  }
+  if (p.chancado) {
+    const chs = D.neighbours.find(q => q.id === "Chancado_primario"), cx = px(chs.x), cy = py(chs.y), chc = css("--ch");
+    g.strokeStyle = chc; g.lineWidth = 1.5; g.setLineDash([2, 3]);
+    g.beginPath(); g.moveTo(CH_AT[0], CH_AT[1]); g.lineTo(cx, cy); g.stroke(); g.setLineDash([]);
+    roses(g, CH_AT[0], CH_AT[1], p.chancado, chc, surf);
+  }
+  roses(g, px(D.station.x), py(D.station.y), p, col, surf);
+  g.fillStyle = fg; g.font = "600 12px IBM Plex Sans, sans-serif"; g.textAlign = "center";
+  g.fillText("N", W - 22, 20); g.beginPath(); g.moveTo(W - 22, 25); g.lineTo(W - 28, 43); g.lineTo(W - 22, 38); g.lineTo(W - 16, 43); g.closePath(); g.fill();
+  const km = 1000 * s, bx = 16, by = H - 16;
+  g.fillStyle = surf; g.globalAlpha = .88; g.fillRect(bx - 6, by - 20, km + 24, 28); g.globalAlpha = 1;
+  g.fillStyle = fg; g.fillRect(bx, by, km, 3); g.font = "11px IBM Plex Sans, sans-serif"; g.textAlign = "left"; g.fillText("1 km", bx, by - 7);
+  fig.appendChild(cv);
+  const dl = document.createElement("dl");
+  const c = p.chancado;
+  dl.innerHTML = line("Día", p.dia) + line("Noche", p.noche)
+    + (c ? `<dt style="grid-column:1/-1;color:var(--ch);margin-top:4px">Chancado primario${c.start !== p.start ? ` (desde ${fmt(c.start)})` : ""}</dt>` + line("Día", c.dia) + line("Noche", c.noche)
+         : `<dt style="grid-column:1/-1;color:var(--muted);margin-top:4px">Chancado primario: sin registros de 5 min en este tramo</dt>`);
+  fig.appendChild(dl);
+  return fig;
+}
+
+function render() {
+  const grid = document.getElementById("grid"), nw = document.getElementById("new");
+  grid.replaceChildren(); nw.replaceChildren();
+  const base = terrain();
+  for (const p of D.periods) (p.id === "T4" ? nw : grid).appendChild(panel(base, p));
+  const p = D.periods.find(q => q.id === "Nuevo");
+  document.getElementById("newnote").innerHTML = `<b>T4, último tramo válido antes del deterioro.</b> En la matriz, el panel «Nuevo» (abajo a la derecha) es el anemómetro instalado el 2026-11-18: ${p.dia.n} h de día y ${p.noche.n} h de noche con al menos 0.5 m/s hasta ${fmt(p.end.slice(0, 10))} ${p.end.slice(11)}. Con tan pocas horas la rosa nocturna no es representativa; la diurna sí se puede comparar con la de cada tramo.`;
+}
+render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
