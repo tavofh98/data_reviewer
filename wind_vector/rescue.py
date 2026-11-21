@@ -33,7 +33,10 @@ from wind_vector.north_mixture import (BASE, NEAR_NORTH, ROLL, SIGMA_FEATURES, S
 
 REFERENCES = Path(__file__).resolve().parents[2] / "references"
 # Table3 (5 min) de las estaciones que se reconstruyen.
-SOURCES = {"Chalsos": REFERENCES / "AAQ_Est_Chalsos_CR310_Table3.dat"}
+SOURCES = {"Chalsos": REFERENCES / "AAQ_Est_Chalsos_CR310_Table3.dat",
+           # Un fichero por programa del logger, en orden cronológico (2022-12 → hoy, sin huecos de programa)
+           "Chancado_primario": [REFERENCES / f"AAQ_PCHAP_1_Table3_Oizom{v}" for v in (
+               "_v1.dat", "_v2.dat", ".dat.backup", ".dat.1.backup", "_v3.dat", ".dat")]}
 MIN_RECORDS = 9   # de 12 registros de 5 min por hora, igual que corrections/build_corrections.py
 SIGMA_COLS = [BASE.index(c) for c in SIGMA_FEATURES]
 
@@ -42,10 +45,14 @@ def output_path(station: str) -> Path:
     return OUT / f"rescue_{station.lower()}.csv.gz"
 
 
-def read_5min(path: Path) -> pd.DataFrame:
-    """Serie regular de 5 min con A (WindDir_Avg), ws y wsmax; gana el último registro duplicado."""
+def read_5min(path: Path | list[Path]) -> pd.DataFrame:
+    """Serie regular de 5 min con A (WindDir_Avg), ws y wsmax; gana el último registro duplicado.
+
+    Con varios ficheros (uno por programa del logger) se concatenan en orden y, en el solape, gana el posterior."""
     cols = ["TIMESTAMP", "WS_ms_Avg", "WS_ms_Max", "WindDir_Avg"]
-    raw = pd.read_csv(path, skiprows=[0, 2, 3], na_values=["NAN"], usecols=cols, dtype=str)
+    paths = path if isinstance(path, list) else [path]
+    raw = pd.concat([pd.read_csv(p, skiprows=[0, 2, 3], na_values=["NAN"], usecols=cols, dtype=str) for p in paths],
+                    ignore_index=True)
     raw["TIMESTAMP"] = pd.to_datetime(raw["TIMESTAMP"])
     for c in cols[1:]:
         raw[c] = pd.to_numeric(raw[c], errors="coerce")

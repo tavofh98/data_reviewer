@@ -1078,6 +1078,128 @@ se parece al de ninguna. Para un uso de la dirección, mejor la serie reconstrui
 **Decisión (usuario, 2026-11-13):** Chalsos sigue por su cuenta, fuera del agrupamiento de viento;
 `WIND_EXCLUDED` se mantiene con el motivo actualizado (régimen del sitio, no fallo).
 
+### Camp_Quellaveco: anemómetro nuevo del 2026-11-18 (revisión del 2026-11-20)
+
+El 2026-11-18 se cambió el anemómetro entero por un Young 05103 nuevo y calibrado (dato del usuario; falta la
+hora de las 11:00, se usa desde las 12:00). Certificado de banco: 0/90/180/270° → 3.2/93.42/183.86/273.85°
+(sesgo +3.6°, sin error de ganancia). El banco no mide la orientación en campo.
+
+**Velocidad: sana.** Razón diurna frente a las vecinas 1.5 (igual que dic-2025 → ago-2026; la de
+2026-09-10 → 11-18, 1.1–1.2, era la anómala). Ceros con vecinas a 1–5 m/s: 3.8 % (sano 4–5 %; tras la
+calibración de septiembre, 15–22 %).
+
+**Tramos de orientación homogénea** (dirección diurna 11–16 h, > 4 m/s, `WindDir_D1_WVT`):
+
+| Tramo | Periodo | Día |
+|---|---|---|
+| T1 | 2022-10-15 → 2024-05-10 | 307.6° |
+| T2 | 2024-05-12 → 2025-03-31 | 275.8° |
+| T3 | 2025-04-06 → 2025-09-17 | 283.6° |
+| T4 | 2025-09-18 → 2026-08-09 | 270.8° |
+| — | 2026-08-10 → 2026-11-18 | no válido, ni como referencia (usuario): deterioro, base rajada y cambiada, abatimiento |
+| Nuevo | 2026-11-18 12:00 → | 287.8° (11 h) |
+
+- **Son giros rígidos.** El giro que alinea el día de cada tramo con T4 alinea también la noche: T1 −37°,
+  T2 −5°, T3 −13° (solape diurno 0.97–0.99; nocturno con ese mismo giro 0.84–0.87, igual que el mejor giro
+  nocturno). Entre tramos solo cambia la orientación de la veleta.
+- **El sensor nuevo está girado en sentido horario:** +17° frente a T4 (+21° frente a Tala_Legal), +4° frente a
+  T3 (+14° frente a Tala_Legal), +17° frente a la misma quincena de 2025 y +9° frente a Chancado_primario
+  (desde el 2025-12-16, cuando su desfase con Campamento es estable en 54–58°). Unos +3.6° son del sesgo de banco.
+- **Presión: sin traslados.** Ningún cambio de régimen desde la reubicación del 2022-10-06 (−5.1 mbar ≈ +65 m)
+  trae escalón frente a Altarani, Tala-1, Tala_Legal, Minas_Sur y Alto_Quellaveco (≤ 0.23 mbar ≈ 3 m). La torre
+  es fija (usuario). El 2025-09-18 hay además un escalón de T de +2.5 a +3 °C: mantenimiento.
+- **Física.** Campamento está en la pared S de un valle E–O: el cauce principal a menos de 1.5 km tiene eje
+  94°/274° y baja hacia ~281° (SRTM a 120 m); el horizonte solo se abre entre 270 y 300°. De día el viento sube
+  desde el O, de noche baja desde el E. Intervalo de QC propuesto: absoluto 270–305° de día; relativo θ0 ± 11°
+  hora a hora, ± 6–8° en 2 días (giro detectable 9–12°), ± 4° en 30 días (6–7°). La noche es bimodal (O con
+  nubes, E/NE con cielo despejado) y ~50 % en calma: no sirve para fijar la orientación.
+- Que la rosa del sensor nuevo sea casi zonal es lo esperable en ese valle, no una pérdida del viento de
+  valle-montaña.
+
+**Conclusión.** Velocidad apta desde 2026-11-18 12:00. La dirección está girada respecto a todos los tramos
+válidos; cuál es la orientación verdadera no se puede saber sin brújula.
+
+### Chancado_primario: equipos, giros y orientación del ClimaVUE50 (revisión del 2026-11-20)
+
+**Dirección vectorial desde 5 min.** El logger solo guarda la media aritmética horaria. Seis tablas de 5 min,
+una por programa (`references/AAQ_PCHAP_1_Table3_Oizom_v1.dat`, `_v2.dat`, `.dat.backup`, `.dat.1.backup`,
+`_v3.dat` y `.dat`), cubren 2022-12-08 → hoy sin huecos de programa (poco en 2023-T2). Están en
+`wind_vector/rescue.py` (`SOURCES`, lista en orden cronológico): 32 261 h reconstruidas, 12.0 % con algún
+registro corregido, 3.7 % a más de 30° de la media simple. De día la corrección casi no cambia nada; de noche
+sí, sobre todo antes de 2024-05 (sector SSE–SSO 15 → 8 %, sector N 2 → 13 %). La salida no entra todavía en
+`corrections.db`.
+
+**Sensor congelado del 2023-07-06 al 2023-10-08 10:00:** dirección fija en 91°, velocidad 0.50 m/s y T
+constante (2 278 h). No está marcado en la base.
+
+**Cambio de equipo el 2024-05-09 a las 14:35.** Hasta entonces, un Oizom Polludrone; desde entonces, un
+ClimaVUE50. La estación no se movió (usuario).
+
+| | Oizom (hasta 2024-05-09) | ClimaVUE50 |
+|---|---|---|
+| Programa | OIZONCR800, 56 columnas (gases, ruido, luz) | ChancadoPrimario_2024-05-07, 26 columnas |
+| Dirección en pasos de 0.2° | 99–100 % | 47 % |
+| Ráfaga / media (ws > 1 m/s) | 1.02–1.05 | 1.88 |
+| Presión | 0 | ~676 mbar |
+| T − Altarani, 11–15 h / 0–6 h | +5.25 / +3.36 °C | +1.69 / +2.87 °C |
+
+El Oizom promediaba muy pocas muestras y su termómetro se calentaba al sol. Sin presión antes del 2024-05-09
+no se puede comprobar un cambio de cota en esa fecha.
+
+**Saltos de orientación** (dirección diurna ±30 días; las vecinas no saltan):
+
+| Fecha | Chancado | Vecinas | Presión frente a las vecinas | Causa |
+|---|---|---|---|---|
+| 2024-05-09 | −33° | −6 a 0° | sin dato | cambio de equipo |
+| 2024-10-01 15 h | +33° | −5 a −2° | −0.1 a −0.24 mbar | giro del sensor (día y noche igual) |
+| 2025-02-12 12–18 h | −41° | Altarani +14°, resto ~0° | +1.48 mbar, permanente | calibración (usuario): el escalón es del barómetro, no un traslado |
+| 2025-12-16 12 h | −27° | −1.5 a 0.2° | 0.0 mbar | giro del sensor (−20.9° de día, −20.8° de noche) |
+
+Los regímenes del ClimaVUE50 son giros rígidos entre sí (día 0.96–0.97; noche con el giro del día
+0.75–0.82). La noche del Oizom no: con ningún giro pasa de 0.53, mes a mes 0.20–0.68 en todo el periodo
+(desde 2024-05, 0.60–0.85). La corrección del N solo explica una parte (0.53 → 0.60 sin ella).
+
+**Sector nocturno vacío.** Con el ClimaVUE50, de 240 a 30° (en el marco de la orientación actual, la del
+2025-12-16) caen el 0.2–2.2 % de las horas nocturnas; con el Oizom, el 24.6 % (14.5 % sin la corrección del N).
+En los registros crudos de 5 min, el Oizom también tenía un arco vacío, de 80° (ClimaVUE50: 105–135°), en la
+misma dirección del terreno (centro 306° frente a 312–328°). Pruebas sobre la causa:
+- **Obstáculo junto al sensor: no sostenido.** La velocidad nocturna frente a Altarani no baja (0.29–0.40
+  frente a 0.31) y el ClimaVUE50 concuerda mejor con Campamento de noche (0.76–0.80 frente a 0.71). El usuario no
+  ve obstáculos.
+- **Espejo, como en Sarallenque: no sostenido.** Entre regímenes del ClimaVUE50 solo encaja el giro (como espejo,
+  noche 0.12–0.14). La constancia de la suma frente a la de la diferencia no decide en este valle: da «espejo»
+  también entre Tala-1 y Tala_Legal.
+- **Transición de la tarde.** Campamento, Tala-1 y Chancado con el Oizom giran de forma gradual en sentido
+  horario pasando por el NO–N (Tala-1, jul-2025: 282 → 285 → 327 → 54 → 72°). El ClimaVUE50 salta de SO a E en
+  una hora, 137–180° de golpe (jul-2025: 235 → 227 → 90 → 85°). El sector vacío es el tramo que se salta.
+
+**Fotos del 2026-10-01** (`references/chancado_primario_climavue.jpeg`, mirando a ~110–115°, confirmado con el
+acimut del sol, 66°; `chancado_primario_climavue2.jpeg`, mirando hacia el O, inferido de la iluminación):
+- El ClimaVUE50 está en un brazo de ~0.5 m que sale hacia el N del poste cuadrado; el poste queda al S del
+  sensor y su extremo llega a la altura de la cabeza. Los tornillos laterales del soporte, que miran al O del
+  sensor (marca N de la carcasa), apuntan casi en la dirección del brazo (usuario).
+- El Oizom sigue en el poste, más abajo; su sensor de viento iría pegado al poste, sin brazo (por confirmar).
+- Al E–SE hay un talud aterrazado de varias decenas de metros con la faja transportadora cubierta delante.
+
+**Orientación inferida del ClimaVUE50: real ≈ lectura + 70° (margen +60 a +90°), sin brújula.** El O del sensor
+apunta al N real, así que su N apunta al E. Con +70°:
+
+| | Lectura | Real |
+|---|---|---|
+| Día | 214–223° | 284–293°, eje del valle (277–281°) y Campamento (271–288°) |
+| Noche y tarde | 50–100° | 120–170°, bajando del talud del E–SE |
+| Salto de la tarde | 235° → 90° | 305° → 160° |
+| Sector vacío | 240 → 30° | 310 → 100° (NO–N–NE–E) |
+
+Si el N del sensor apuntara al S real, el viento diurno sería del NE (34–43°), incompatible con el valle y con
+las vecinas. La misma corrección de ~+60° salía del eje del valle.
+
+**Hipótesis de trabajo.** Chancado, 130 m por debajo de Campamento y al pie del talud, casi no recibe viento
+sostenido del N–NE; al ponerse el sol el viento del valle se corta y entra de golpe el que baja del talud.
+Con el ClimaVUE50 ese corte es más brusco que con el Oizom (por el sensor o por su posición en el poste).
+**Consecuencias:** de noche Chancado no sirve como referencia completa; de día sí, con el giro de cada régimen.
+La noche anterior al 2024-05-09 no se compara con la posterior.
+
 ---
 
 ## 10. Pendientes
@@ -1097,7 +1219,8 @@ se parece al de ninguna. Para un uso de la dirección, mejor la serie reconstrui
 - Papujune (§9, congruencia): el desvío diurno con la red se recupera despacio de −47° (2023) a −8° (2026-T4). Sin explicar.
 - Torres giradas en septiembre de 2026 (§8): Cortadera (−73°), Alto_Quellaveco (−88°) y Alto_Tala (≈ −65°), probablemente calibraciones. Confirmar con los partes, decidir qué orientación es la buena (en Alto_Tala las vecinas no coinciden) y corregir o excluir: hoy entran en los grupos de viento.
 - Apacheta: la presión del ClimaVUE se congeló el 2025-12-23 (§8). Pedir en campo qué se tocó ese día y revisar el barómetro o la lectura SDI-12; mientras tanto el QC la descarta y la estación no entra en el ajuste de `z_baro`.
-- Camp_Quellaveco (viento, §8): excluida desde 2026-08-10. Pedir en campo la comprobación de la hélice (giro libre y tiempo de parada), del nivel de la base y del conector, y la medición de la orientación con brújula. Reabrir `WIND_EXCLUDED["Camp_Quellaveco"]` cuando se confirme la reparación, con la fecha de esa visita como fin del tramo.
+- Camp_Quellaveco (viento, §8): excluida desde 2026-08-10. Pedir en campo la comprobación de la hélice (giro libre y tiempo de parada), del nivel de la base y del conector, y la medición de la orientación con brújula. Reabrir `WIND_EXCLUDED["Camp_Quellaveco"]` cuando se confirme la reparación, con la fecha de esa visita como fin del tramo. Actualizado el 2026-11-20 (§9): anemómetro nuevo desde 2026-11-18 12:00, velocidad sana; dirección girada +17° frente a T4. Propuesto sin aplicar: reabrir la velocidad desde esa hora. Falta la brújula para la dirección y verificar la noche con más datos.
+- Chancado_primario (§9, 2026-11-20): (1) marcar el sensor congelado 2023-07-06 → 10-08 10:00; (2) decidir si la dirección reconstruida entra en `corrections.db` (como Chalsos); (3) medir con brújula el acimut del brazo y de la marca N del ClimaVUE50 (inferido +70°, margen +60 a +90°); (4) confirmar si el sensor con aletas del poste era el anemómetro del Oizom y a qué altura; (5) foto hacia el O–NO desde el poste.
 
 ---
 
